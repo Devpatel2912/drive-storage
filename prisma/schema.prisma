@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum FileType {
+  FOLDER
+  FILE
+}
+
+model File {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+
+  parentId  String?  @map("parent_id") @db.Uuid
+  parent    File?    @relation("FileTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  File[]   @relation("FileTree")
+
+  name      String   @db.VarChar(255)
+  type      FileType
+
+  mimeType  String?  @map("mime_type") @db.VarChar(100)
+  extension String?  @db.VarChar(20)
+  size      BigInt   @default(0)
+
+  s3Key     String?  @map("s3_key")
+  s3Bucket  String?  @map("s3_bucket") @db.VarChar(255)
+
+  isDeleted Boolean  @default(false) @map("is_deleted")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId, parentId])
+  @@index([userId, type])
+  @@map("files")
+}
