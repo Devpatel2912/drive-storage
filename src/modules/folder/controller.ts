@@ -1,4 +1,3 @@
-
 import type { FastifyReply, FastifyRequest } from "fastify";
 import * as folderService from "./service.js";
 import { serializeData } from "../../utils/serialize.js";
@@ -16,7 +15,7 @@ interface RenameFolderBody {
   name: string;
 }
 
-const getUserId = (request: FastifyRequest) => {
+const getUserId = (request: FastifyRequest): string => {
   const userId = request.headers["x-user-id"];
 
   if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) {
@@ -28,7 +27,7 @@ const getUserId = (request: FastifyRequest) => {
   return userId;
 };
 
-export const createFolder = async (
+export const createFolderController = async (
   request: FastifyRequest<{ Body: CreateFolderBody }>,
   reply: FastifyReply,
 ) => {
@@ -47,19 +46,20 @@ export const createFolder = async (
   });
 };
 
-export const getRootFolders = async (
+export const getRootFoldersController = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ) => {
   const folders = await folderService.getRootFolders(getUserId(request));
 
-  return reply.send({
+  return reply.code(200).send({
     success: true,
-    data: folders,
+    message: "Folders retrieved successfully",
+    data: serializeData(folders),
   });
 };
 
-export const getFolderById = async (
+export const getFolderByIdController = async (
   request: FastifyRequest<{ Params: FolderParams }>,
   reply: FastifyReply,
 ) => {
@@ -68,13 +68,14 @@ export const getFolderById = async (
     request.params.id,
   );
 
-  return reply.send({
+  return reply.code(200).send({
     success: true,
-    data: folder,
+    message: "Folder retrieved successfully",
+    data: serializeData(folder),
   });
 };
 
-export const getFolderContents = async (
+export const getFolderContentsController = async (
   request: FastifyRequest<{ Params: FolderParams }>,
   reply: FastifyReply,
 ) => {
@@ -83,13 +84,14 @@ export const getFolderContents = async (
     request.params.id,
   );
 
-  return reply.send({
+  return reply.code(200).send({
     success: true,
-    data: contents,
+    message: "Folder contents retrieved successfully",
+    data: serializeData(contents),
   });
 };
 
-export const renameFolder = async (
+export const renameFolderController = async (
   request: FastifyRequest<{
     Params: FolderParams;
     Body: RenameFolderBody;
@@ -102,9 +104,9 @@ export const renameFolder = async (
     name: request.body.name,
   });
 
-  return reply.send({
+  return reply.code(200).send({
     success: true,
     message: "Folder renamed successfully",
-    data: folder,
+    data: serializeData(folder),
   });
 };

@@ -1,17 +1,16 @@
-
 import type { FastifyPluginAsync } from "fastify";
-import * as controller from "./controller.js";
+import * as folderController from "./controller.js";
 
-const folderRoutes: FastifyPluginAsync = async (app) => {
-  app.post("/", controller.createFolder);
+const folderRoutes: FastifyPluginAsync = async (fastify) => {
+  fastify.post("/", folderController.createFolderController);
 
-  app.get("/", controller.getRootFolders);
+  fastify.get("/", folderController.getRootFoldersController);
 
-  app.get("/:id", controller.getFolderById);
+  fastify.get("/:id", folderController.getFolderByIdController);
 
-  app.get("/:id/contents", controller.getFolderContents);
+  fastify.get("/:id/contents", folderController.getFolderContentsController);
 
-  app.patch("/:id", controller.renameFolder);
+  fastify.patch("/:id", folderController.renameFolderController);
 };
 
 export default folderRoutes;

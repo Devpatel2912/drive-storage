@@ -57,9 +57,7 @@ export const getRootFolders = async (userId: string) => {
       type: "FOLDER",
       isDeleted: false,
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: "desc" },
   });
 };
 
