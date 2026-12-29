@@ -11,6 +11,8 @@ const folderRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get("/:id/contents", folderController.getFolderContentsController);
 
   fastify.patch("/:id", folderController.renameFolderController);
+
+  fastify.delete("/:id", folderController.softDeleteFolderController);
 };
 
 export default folderRoutes;

@@ -110,3 +110,22 @@ export const renameFolderController = async (
     data: serializeData(folder),
   });
 };
+
+
+export const softDeleteFolderController = async (
+  request: FastifyRequest<{ Params: FolderParams }>,
+  reply: FastifyReply,
+) => {
+  const result = await folderService.softDeleteFolder(
+    getUserId(request),
+    request.params.id,
+  );
+
+  return reply.code(200).send({
+    success: true,
+    message: "Folder and its contents moved to trash successfully",
+    data: serializeData(result),
+  });
+};
+
+
