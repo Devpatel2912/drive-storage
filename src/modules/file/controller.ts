@@ -16,11 +16,6 @@ interface UploadCompleteBody {
   parentId?: string;
 }
 
-interface DownloadParams {
-  id: string;
-}
-
-
 interface FileParams {
   id: string;
 }
@@ -29,32 +24,19 @@ interface RenameFileBody {
   name: string;
 }
 
-
-const getUserId = (request: FastifyRequest): string => {
-  const userId = request.headers["x-user-id"];
-
-  if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) {
-    throw Object.assign(new Error("Valid user ID required"), {
-      statusCode: 401,
-    });
-  }
-
-  return userId;
-};
-
 export const generateUploadUrlController = async (
   request: FastifyRequest<{ Body: GenerateUploadUrlBody }>,
   reply: FastifyReply,
 ) => {
   const result = await fileService.generateUploadUrl({
-    userId: getUserId(request),
+    userId: request.user.id,
     ...request.body,
   });
 
   return reply.code(200).send({
     success: true,
     message: "Upload URL generated successfully",
-    data: result,
+    data: serializeData(result),
   });
 };
 
@@ -63,7 +45,7 @@ export const uploadCompleteController = async (
   reply: FastifyReply,
 ) => {
   const file = await fileService.uploadComplete({
-    userId: getUserId(request),
+    userId: request.user.id,
     ...request.body,
   });
 
@@ -75,18 +57,18 @@ export const uploadCompleteController = async (
 };
 
 export const generateDownloadUrlController = async (
-  request: FastifyRequest<{ Params: DownloadParams }>,
+  request: FastifyRequest<{ Params: FileParams }>,
   reply: FastifyReply,
 ) => {
   const result = await fileService.generateDownloadUrl({
-    userId: getUserId(request),
+    userId: request.user.id,
     fileId: request.params.id,
   });
 
   return reply.code(200).send({
     success: true,
     message: "Download URL generated successfully",
-    data: result,
+    data: serializeData(result),
   });
 };
 
@@ -97,7 +79,7 @@ export const getFilesController = async (
   reply: FastifyReply,
 ) => {
   const files = await fileService.getFiles({
-    userId: getUserId(request),
+    userId: request.user.id,
     parentId: request.query.parentId,
   });
 
@@ -113,7 +95,7 @@ export const getFileByIdController = async (
   reply: FastifyReply,
 ) => {
   const file = await fileService.getFileById(
-    getUserId(request),
+    request.user.id,
     request.params.id,
   );
 
@@ -132,7 +114,7 @@ export const renameFileController = async (
   reply: FastifyReply,
 ) => {
   const file = await fileService.renameFile({
-    userId: getUserId(request),
+    userId: request.user.id,
     fileId: request.params.id,
     name: request.body.name,
   });
@@ -149,7 +131,7 @@ export const softDeleteFileController = async (
   reply: FastifyReply,
 ) => {
   const file = await fileService.softDeleteFile(
-    getUserId(request),
+    request.user.id,
     request.params.id,
   );
 

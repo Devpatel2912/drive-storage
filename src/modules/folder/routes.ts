@@ -1,7 +1,11 @@
+
 import type { FastifyPluginAsync } from "fastify";
 import * as folderController from "./controller.js";
+import { requireAuth } from "../../middleware/auth.middleware.js";
 
 const folderRoutes: FastifyPluginAsync = async (fastify) => {
+  fastify.addHook("preHandler", requireAuth);
+
   fastify.post("/", folderController.createFolderController);
 
   fastify.get("/", folderController.getRootFoldersController);

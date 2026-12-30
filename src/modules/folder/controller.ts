@@ -1,3 +1,4 @@
+
 import type { FastifyReply, FastifyRequest } from "fastify";
 import * as folderService from "./service.js";
 import { serializeData } from "../../utils/serialize.js";
@@ -15,26 +16,12 @@ interface RenameFolderBody {
   name: string;
 }
 
-const getUserId = (request: FastifyRequest): string => {
-  const userId = request.headers["x-user-id"];
-
-  if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) {
-    throw Object.assign(new Error("Valid user ID required"), {
-      statusCode: 401,
-    });
-  }
-
-  return userId;
-};
-
 export const createFolderController = async (
   request: FastifyRequest<{ Body: CreateFolderBody }>,
   reply: FastifyReply,
 ) => {
-  const userId = getUserId(request);
-
   const folder = await folderService.createFolder({
-    userId,
+    userId: request.user.id,
     name: request.body.name,
     parentId: request.body.parentId,
   });
@@ -50,7 +37,7 @@ export const getRootFoldersController = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ) => {
-  const folders = await folderService.getRootFolders(getUserId(request));
+  const folders = await folderService.getRootFolders(request.user.id);
 
   return reply.code(200).send({
     success: true,
@@ -64,7 +51,7 @@ export const getFolderByIdController = async (
   reply: FastifyReply,
 ) => {
   const folder = await folderService.getFolderById(
-    getUserId(request),
+    request.user.id,
     request.params.id,
   );
 
@@ -80,7 +67,7 @@ export const getFolderContentsController = async (
   reply: FastifyReply,
 ) => {
   const contents = await folderService.getFolderContents(
-    getUserId(request),
+    request.user.id,
     request.params.id,
   );
 
@@ -99,7 +86,7 @@ export const renameFolderController = async (
   reply: FastifyReply,
 ) => {
   const folder = await folderService.renameFolder({
-    userId: getUserId(request),
+    userId: request.user.id,
     folderId: request.params.id,
     name: request.body.name,
   });
@@ -111,13 +98,12 @@ export const renameFolderController = async (
   });
 };
 
-
 export const softDeleteFolderController = async (
   request: FastifyRequest<{ Params: FolderParams }>,
   reply: FastifyReply,
 ) => {
   const result = await folderService.softDeleteFolder(
-    getUserId(request),
+    request.user.id,
     request.params.id,
   );
 
@@ -127,5 +113,3 @@ export const softDeleteFolderController = async (
     data: serializeData(result),
   });
 };
-
-
